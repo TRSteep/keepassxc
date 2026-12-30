@@ -70,8 +70,19 @@ def stage(root):
     for sub in ("styles", "imageformats"):
         for file in (plugins / sub).glob("*.dll"):
             put(file, root / sub / file.name)
-    for dll in ("libssl-3-x64.dll", "libcrypto-3-x64.dll"):
-        put(PREFIX / "bin" / dll, root / dll)
+    # MSYS2 names these DLLs after the packaged OpenSSL ABI (3, 4, ...).
+    # Keep each SSL library with its matching crypto library, without renaming.
+    pairs = []
+    for ssl in (PREFIX / "bin").glob("libssl*.dll"):
+        crypto = ssl.with_name(ssl.name.replace("libssl", "libcrypto", 1))
+        if crypto.is_file():
+            pairs.append((ssl, crypto))
+    if not pairs:
+        raise SystemExit("Cannot find a matching MSYS2 OpenSSL runtime pair")
+    for pair in pairs:
+        for dll in pair:
+            print("Including", dll.name)
+            put(dll, root / dll.name)
     dependencies(root)
     for f in [ROOT / "COPYING", *ROOT.glob("LICENSE.*")]:
         put(f, root / "licenses" / f.name)
@@ -105,8 +116,12 @@ with tempfile.TemporaryDirectory() as tmp:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("QT_", "KPXC_"))}
     env.update(PATH=str(system), TEMP=tmp, TMP=tmp, QT_QPA_PLATFORM="windows", KPXC_VERIFY_PACKAGE="1")
     def run(command, *args):
-        return subprocess.run([check / command, *args], cwd=check, env=env, timeout=90,
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True).stdout
+        proc = subprocess.run([check / command, *args], cwd=check, env=env, timeout=90,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        if proc.returncode:
+            print(proc.stdout.decode(errors="replace"))
+            proc.check_returncode()
+        return proc.stdout
     info = run("KeePassXC.exe", "--debug-info")
     print(info.decode(errors="replace"))
     if version.encode() not in info or version.encode() not in run("keepassxc-cli.exe", "--version"):
