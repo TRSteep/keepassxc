@@ -1,0 +1,68 @@
+name: TRS Windows Portable
+
+on:
+  push:
+    branches: [trs]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trs-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install UCRT64 toolchain and Qt 6
+        uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-qt6-tools
+            mingw-w64-ucrt-x86_64-qt6-translations
+            mingw-w64-ucrt-x86_64-libbotan
+            mingw-w64-ucrt-x86_64-minizip
+            mingw-w64-ucrt-x86_64-qrencode
+            mingw-w64-ucrt-x86_64-zlib
+            mingw-w64-ucrt-x86_64-openssl
+      - name: Locate dependencies
+        shell: msys2 {0}
+        run: |
+          echo "TRS_PREFIX=$(cygpath -m /ucrt64)" >> "$GITHUB_ENV"
+          pacman -Q > ucrt64-packages.txt
+      - name: Compile and test
+        shell: pwsh
+        run: |
+          $env:Path = "$env:TRS_PREFIX/bin;$env:Path"
+          cmake -S . -B build -G Ninja "-DCMAKE_PREFIX_PATH=$env:TRS_PREFIX" -DCMAKE_BUILD_TYPE=Release -DKEEPASSXC_BUILD_TYPE=Release -DKPXC_FEATURE_DOCS=OFF -DWITH_TESTS=ON -DWITH_GUI_TESTS=ON "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build --parallel 4 --target KeePassXC keepassxc-cli keepassxc-proxy translations testentry testlinkedentries
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:QT_PLUGIN_PATH = "$env:TRS_PREFIX/share/qt6/plugins"
+          ctest --test-dir build -R '^testentry$' --output-on-failure
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python utils/trs/package.py build "$env:TRS_PREFIX" dist
+      - name: Save verified portable ZIP, checksums and test results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: TRS-Windows-x64-${{ github.sha }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/*.zip
+            dist/SHA256.txt
+            dist/linked-entries.txt
+            ucrt64-packages.txt
