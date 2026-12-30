@@ -538,6 +538,14 @@ void Entry::replaceReferencesWithValues(const Entry* other)
 {
     for (const QString& key : EntryAttributes::DefaultAttributes) {
         if (isAttributeReferenceOf(key, other->uuid())) {
+            if (key == EntryAttributes::UserNameKey) {
+                auto value = username();
+                const auto link = buildReference(other->uuid(), key);
+                if (value.contains(link, Qt::CaseInsensitive)) {
+                    setUsername(value.replace(link, other->username(), Qt::CaseInsensitive));
+                    continue;
+                }
+            }
             setDefaultAttribute(key, other->attribute(key));
         }
     }

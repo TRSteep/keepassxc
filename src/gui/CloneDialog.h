@@ -38,6 +38,7 @@ public:
 
 signals:
     void entryCloned(Entry* clone);
+    void editLinkedClone(Entry* draft, Group* parent);
 
 private:
     QScopedPointer<Ui::CloneDialog> m_ui;
@@ -47,7 +48,7 @@ private slots:
 
 protected:
     Database* m_db;
-    Entry* m_entry;
+    QPointer<Entry> m_entry;
     DatabaseWidget* m_parent;
 };
 

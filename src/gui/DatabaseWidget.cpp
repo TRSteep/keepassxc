@@ -214,6 +214,15 @@ DatabaseWidget::DatabaseWidget(QSharedPointer<Database> db, QWidget* parent)
     connect(m_entryView, SIGNAL(entrySelectionChanged(Entry*)), SLOT(onEntryChanged(Entry*)));
     connect(m_editEntryWidget, SIGNAL(editFinished(bool)), SLOT(switchToMainView(bool)));
     connect(m_editEntryWidget, SIGNAL(historyEntryActivated(Entry*)), SLOT(switchToHistoryView(Entry*)));
+    connect(m_editEntryWidget, &EditEntryWidget::openReference, this, [this](const QUuid& id) {
+        if (m_db && currentMode() == Mode::ViewMode) {
+            auto* entry = m_db->rootGroup()->findEntryByUuid(id);
+            if (entry && !entry->isRecycled()) {
+                m_groupView->setCurrentGroup(entry->group());
+                switchToEntryEdit(entry);
+            }
+        }
+    });
     connect(m_historyEditEntryWidget, SIGNAL(editFinished(bool)), SLOT(switchBackToEntryEdit()));
     connect(m_editGroupWidget, SIGNAL(editFinished(bool)), SLOT(switchToMainView(bool)));
     connect(m_reportsDialog, SIGNAL(editFinished(bool)), SLOT(switchToMainView(bool)));
@@ -527,6 +536,12 @@ void DatabaseWidget::cloneEntry()
         m_entryView->setCurrentEntry(entry);
     });
 
+    connect(cloneDialog, &CloneDialog::editLinkedClone, this, [this](Entry* draft, Group* parent) {
+        m_newEntry.reset(draft);
+        m_newParent = parent;
+        m_editEntryWidget->loadEntry(draft, true, false, parent->name(), m_db, true);
+        setCurrentWidget(m_editEntryWidget);
+    });
     cloneDialog->show();
 }
 

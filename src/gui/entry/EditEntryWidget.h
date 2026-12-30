@@ -72,7 +72,7 @@ public:
     ~EditEntryWidget() override;
 
     void
-    loadEntry(Entry* entry, bool create, bool history, const QString& parentName, QSharedPointer<Database> database);
+    loadEntry(Entry* entry, bool create, bool history, const QString& parentName, QSharedPointer<Database> database, bool linkedClone = false);
 
     Entry* currentEntry() const;
     void clear();
@@ -92,6 +92,7 @@ public:
 
 signals:
     void editFinished(bool accepted);
+    void openReference(const QUuid& id);
     void historyEntryActivated(Entry* entry);
 
 private slots:
@@ -150,6 +151,10 @@ private slots:
 #endif
 
 private:
+    void updateLinks();
+    void manageLink(bool password);
+    void chooseSource(bool password);
+    void formatUsername();
     void setupMain();
     void setupAdvanced();
     void setupIcon();

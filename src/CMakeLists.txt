@@ -129,6 +129,7 @@ set(keepassx_SOURCES
         gui/csvImport/CsvImportWidget.cpp
         gui/csvImport/CsvParserModel.cpp
         gui/entry/AutoTypeAssociationsModel.cpp
+        gui/entry/EditEntryLinks.cpp
         gui/entry/EditEntryWidget.cpp
         gui/entry/EntryAttachmentsModel.cpp
         gui/entry/EntryAttachmentsWidget.cpp

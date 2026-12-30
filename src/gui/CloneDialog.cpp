@@ -28,6 +28,21 @@ CloneDialog::CloneDialog(DatabaseWidget* parent, Database* db, Entry* entry)
 
     m_ui->setupUi(this);
 
+    const auto syncFields = [this] {
+        const bool linked = m_ui->linkUsername->isChecked() || m_ui->linkPassword->isChecked();
+        m_ui->referencesClone->setChecked(linked);
+        if (linked) {
+            m_ui->historyClone->setChecked(false);
+        }
+        m_ui->historyClone->setEnabled(!linked);
+    };
+    connect(m_ui->referencesClone, &QCheckBox::clicked, this, [this](bool checked) {
+        m_ui->linkUsername->setChecked(checked);
+        m_ui->linkPassword->setChecked(checked);
+    });
+    connect(m_ui->linkUsername, &QCheckBox::toggled, this, syncFields);
+    connect(m_ui->linkPassword, &QCheckBox::toggled, this, syncFields);
+
     window()->layout()->setSizeConstraint(QLayout::SetFixedSize);
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
@@ -42,25 +57,40 @@ CloneDialog::CloneDialog(DatabaseWidget* parent, Database* db, Entry* entry)
 
 void CloneDialog::cloneEntry()
 {
+    if (!m_entry || !m_entry->group()) {
+        reject();
+        return;
+    }
     Entry::CloneFlags flags = Entry::CloneNewUuid | Entry::CloneResetTimeInfo;
 
     if (m_ui->titleClone->isChecked()) {
         flags |= Entry::CloneRenameTitle;
     }
 
-    if (m_ui->referencesClone->isChecked()) {
+    const bool user = m_ui->linkUsername->isChecked();
+    const bool password = m_ui->linkPassword->isChecked();
+    if (user) {
         flags |= Entry::CloneUserAsRef;
+    }
+    if (password) {
         flags |= Entry::ClonePassAsRef;
     }
 
-    if (m_ui->historyClone->isChecked()) {
+    if (!user && !password && m_ui->historyClone->isChecked()) {
         flags |= Entry::CloneIncludeHistory;
     }
 
     auto entry = m_entry->clone(flags);
-    entry->setGroup(m_entry->group());
-
-    emit entryCloned(entry);
+    if (user || password) {
+        if (!password) {
+            entry->setPassword({});
+        }
+        // Keep the draft out of the database until the editor accepts it.
+        emit editLinkedClone(entry, m_entry->group());
+    } else {
+        entry->setGroup(m_entry->group());
+        emit entryCloned(entry);
+    }
     close();
 }
 

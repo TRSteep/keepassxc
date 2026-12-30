@@ -30,8 +30,25 @@
    <item>
     <widget class="QCheckBox" name="referencesClone">
      <property name="text">
-      <string>Replace username and password with references</string>
+      <string>Link to the original entry</string>
      </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="linkedFields">
+     <property name="leftMargin"><number>24</number></property>
+     <item><widget class="QCheckBox" name="linkUsername">
+      <property name="text"><string>Username</string></property>
+     </widget></item>
+     <item><widget class="QCheckBox" name="linkPassword">
+      <property name="text"><string>Password</string></property>
+     </widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QLabel" name="linkHint">
+     <property name="wordWrap"><bool>true</bool></property>
+     <property name="text"><string>Linking only the username leaves the password blank. Linked copies open for editing without history. Use the link button to format the username.</string></property>
     </widget>
    </item>
    <item>
@@ -40,7 +57,7 @@
       <string>Copy history</string>
      </property>
      <property name="checked">
-      <bool>true</bool>
+      <bool>false</bool>
      </property>
     </widget>
    </item>
