@@ -180,6 +180,10 @@ EditEntryWidget::EditEntryWidget(QWidget* parent)
     m_editWidgetProperties->setCustomData(m_customData.data());
 
     m_mainUi->passwordEdit->setQualityVisible(true);
+    connect(m_mainUi->usernameReference, &QToolButton::clicked, this, [this] { manageLink(false); });
+    connect(m_mainUi->passwordReference, &QToolButton::clicked, this, [this] { manageLink(true); });
+    connect(m_mainUi->usernameComboBox, &QComboBox::editTextChanged, this, &EditEntryWidget::updateLinks);
+    connect(m_mainUi->passwordEdit, &PasswordWidget::textChanged, this, &EditEntryWidget::updateLinks);
 
     connect(m_mainUi->passwordEdit,
             &PasswordWidget::requestPlaceholderResolution,
@@ -996,7 +1000,8 @@ void EditEntryWidget::loadEntry(Entry* entry,
                                 bool create,
                                 bool history,
                                 const QString& parentName,
-                                QSharedPointer<Database> database)
+                                QSharedPointer<Database> database,
+                                bool linkedClone)
 {
     m_entry = entry;
     m_db = std::move(database);
@@ -1028,7 +1033,7 @@ void EditEntryWidget::loadEntry(Entry* entry,
     showApplyButton(!m_create);
 
     // Set an initial password for new entries if the option is enabled
-    if (create && config()->get(Config::AutoGeneratePasswordForNewEntries).toBool()) {
+    if (create && !linkedClone && config()->get(Config::AutoGeneratePasswordForNewEntries).toBool()) {
         PasswordGenerator generator;
         generator.loadSettingsFromConfig();
         if (!generator.isValid()) {
@@ -1097,6 +1102,7 @@ void EditEntryWidget::setForms(Entry* entry, bool restore)
     m_mainUi->usernameComboBox->lineEdit()->setText(entry->username());
     m_mainUi->urlEdit->setText(entry->url());
     m_mainUi->passwordEdit->setText(entry->password());
+    updateLinks();
     m_mainUi->passwordEdit->setShowPassword(!config()->get(Config::Security_PasswordsHidden).toBool());
     if (!m_history) {
         m_mainUi->passwordEdit->enablePasswordGenerator();
@@ -1456,6 +1462,7 @@ void EditEntryWidget::clear()
 
     m_entry = nullptr;
     m_db.reset();
+    updateLinks();
 
     m_mainUi->titleEdit->setText("");
     m_mainUi->passwordEdit->setText("");

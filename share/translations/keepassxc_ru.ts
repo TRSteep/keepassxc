@@ -1477,6 +1477,22 @@ Do you want to overwrite the passkey in %1 - %2?</source>
         <source>Copy history</source>
         <translation>История копирования</translation>
     </message>
+    <message>
+        <source>Username</source>
+        <translation>Логин</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Пароль</translation>
+    </message>
+    <message>
+        <source>Link to the original entry</source>
+        <translation>Связать ссылками с исходной записью</translation>
+    </message>
+    <message>
+        <source>Linking only the username leaves the password blank. Linked copies open for editing without history. Use the link button to format the username.</source>
+        <translation>Если связать только логин, пароль останется пустым. Связанная копия откроется без истории. Формат логина можно задать кнопкой с цепочкой.</translation>
+    </message>
 </context>
 <context>
     <name>CsvImportWidget</name>
@@ -3188,6 +3204,86 @@ Would you like to correct it?</source>
     <message>
         <source>Failed to decrypt SSH key, ensure password is correct.</source>
         <translation>Не удалось расшифровать ключ SSH, проверьте правильность пароля.</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Логин</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Пароль</translation>
+    </message>
+    <message>
+        <source>Link username</source>
+        <translation>Связать логин</translation>
+    </message>
+    <message>
+        <source>Link password</source>
+        <translation>Связать пароль</translation>
+    </message>
+    <message>
+        <source>Linked to %1 / %2</source>
+        <translation>Источник — %1 / %2</translation>
+    </message>
+    <message>
+        <source>Source unavailable</source>
+        <translation>Источник недоступен</translation>
+    </message>
+    <message>
+        <source>Open source entry</source>
+        <translation>Перейти к исходной записи</translation>
+    </message>
+    <message>
+        <source>Change source…</source>
+        <translation>Изменить источник…</translation>
+    </message>
+    <message>
+        <source>Set username format…</source>
+        <translation>Задать формат логина…</translation>
+    </message>
+    <message>
+        <source>Unlink and keep value</source>
+        <translation>Отвязать и оставить значение</translation>
+    </message>
+    <message>
+        <source>Unlink and clear</source>
+        <translation>Отвязать и очистить поле</translation>
+    </message>
+    <message>
+        <source>Link fields to another entry</source>
+        <translation>Связать поля с другой записью</translation>
+    </message>
+    <message>
+        <source>Search by title, group or UUID</source>
+        <translation>Поиск по названию, группе или UUID</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Название</translation>
+    </message>
+    <message>
+        <source>Group</source>
+        <translation>Группа</translation>
+    </message>
+    <message>
+        <source>Link selected fields</source>
+        <translation>Связать выбранные поля</translation>
+    </message>
+    <message>
+        <source>Prefix</source>
+        <translation>Префикс</translation>
+    </message>
+    <message>
+        <source>Suffix</source>
+        <translation>Суффикс</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <translation>Пример</translation>
+    </message>
+    <message>
+        <source>Braces are not allowed</source>
+        <translation>Фигурные скобки недопустимы</translation>
     </message>
 </context>
 <context>
